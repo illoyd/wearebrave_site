@@ -10,6 +10,13 @@ tags:
   - digital-currency
   - trade
   - malaysia
+openQuestions:
+  - "What should count as genuinely international sanctions: UN Security Council sanctions only, a published threshold, or something else?"
+  - "How should the voting caps and supermajority be set so that no single country can block a change?"
+  - "Who can redeem the instrument, and for what: currency, the underlying commodities, or both?"
+  - "How should the currency reserves be held, and who receives any income, if the instrument is to be Shariah compliant?"
+  - "What should this learn from, or do differently to, mBridge, the proposed BRICS Unit and the IMF's Special Drawing Rights?"
+  - "Who would use this first, and why would they choose it over settling in dollars or their own currencies?"
 changelog:
   - date: 2026-12-26
     note: "First published."
