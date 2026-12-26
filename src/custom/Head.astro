@@ -1,0 +1,21 @@
+---
+import { LICENSE } from "@/site";
+import { getMarkdownPages, toMarkdownPath } from "@/utils/markdownPages";
+
+type Props = {
+  title: string;
+  description: string;
+};
+
+const markdownPath = toMarkdownPath(Astro.url.pathname);
+const hasMarkdown = (await getMarkdownPages()).some(
+  page => page.path === markdownPath
+);
+---
+
+<link rel="license" href={LICENSE.url} />
+{
+  hasMarkdown && (
+    <link rel="alternate" type="text/markdown" href={markdownPath} />
+  )
+}

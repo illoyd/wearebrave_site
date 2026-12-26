@@ -1,0 +1,36 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import BlueprintCard from "@/components/BlueprintCard.astro";
+import { getSortedBlueprints } from "@/utils/getSortedBlueprints";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const t = useTranslations(Astro.currentLocale);
+const blueprints = await getSortedBlueprints();
+---
+
+<Layout
+  title={`${t.pages.blueprintsTitle} | ${config.site.title}`}
+  description={t.pages.blueprintsDesc}
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle={t.pages.blueprintsTitle} pageDesc={t.pages.blueprintsDesc}>
+    {
+      blueprints.length > 0 ? (
+        <ul>
+          {blueprints.map(blueprint => (
+            <BlueprintCard {blueprint} />
+          ))}
+        </ul>
+      ) : (
+        <p>{t.pages.blueprintsEmpty}</p>
+      )
+    }
+  </Main>
+  <Footer />
+</Layout>

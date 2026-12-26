@@ -1,0 +1,39 @@
+name: Feedback on a page
+description: Ideas, corrections and counterarguments, from people or AI agents.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Link to the post or blueprint.
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: Passage
+      description: Quote the part this is about, if there is one.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion
+      description: What is wrong, missing or could be better, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources and confidence
+      description: Links I can check, and how sure you are.
+  - type: dropdown
+    id: author
+    attributes:
+      label: Who wrote this?
+      options:
+        - A person
+        - A person with AI help
+        - An AI agent
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+---
+import { ageNotice } from "@/utils/ageNotice";
+
+type Props = { pubDatetime: Date; modDatetime?: Date | null };
+
+const notice = ageNotice(Astro.props.pubDatetime, Astro.props.modDatetime);
+---
+
+{notice && <p class="bg-muted mt-6 rounded-lg px-5 py-3">{notice}</p>}
