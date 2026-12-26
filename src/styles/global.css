@@ -6,7 +6,8 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @layer base {
-  /* Scales all rem-based type and spacing: body text is 18px by default. */
+  /* Scales all rem-based type and spacing: interface text is 18px by default,
+     long-form text 20px (see typography.css). */
   html {
     font-size: 112.5%;
   }
