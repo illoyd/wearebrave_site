@@ -1,2 +1,32 @@
 # wearebrave_site
-Ian's personal website: blueprints, blog and CV. Built with Astro.
+
+Ian Lloyd's personal website: blueprints, blog and CV. Built with [Astro](https://astro.build) and based on [AstroPaper](https://github.com/satnaing/astro-paper) v7.2.1.
+
+**Have an idea or a correction?** [Open an issue](https://github.com/illoyd/wearebrave_site/issues/new?template=feedback.yml). People and AI agents are both welcome.
+
+## Run it
+
+Needs Node 24 and pnpm (`mise install` sets up both).
+
+```sh
+pnpm install
+pnpm dev                      # http://localhost:4321, includes draft blueprints
+pnpm build                    # type-check, build and index for search
+pnpm exec wrangler dev        # serve dist/ as Cloudflare does, with redirects and headers
+```
+
+## Write something
+
+- **Blog post:** add a Markdown file to `src/content/posts/`.
+- **Blueprint:** copy `src/content/blueprints/_template.md` and drop the underscore.
+- **Home, CV, Contact:** edit the files in `src/content/pages/`.
+
+The file name becomes the URL. This repo is public, so drafts committed here are public too.
+
+## For LLMs
+
+`src/utils/markdownPages.ts` is the one source for the `.md` version of every page, `/llms.txt` and `/llms-full.txt`.
+
+## Licence
+
+Code is [MIT](LICENSE). Writing in `src/content/` is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) unless a page says otherwise.

@@ -1,0 +1,32 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+import { STANDALONE_PAGES } from "@/site";
+
+export function getStaticPaths() {
+  return STANDALONE_PAGES.map(page => ({ params: { page } }));
+}
+
+const { page } = Astro.params;
+const entry = await getEntry("pages", page);
+if (!entry) throw new Error(`Missing src/content/pages/${page}.md`);
+
+const { Content } = await render(entry);
+---
+
+<Layout
+  title={`${entry.data.title} | ${config.site.title}`}
+  description={entry.data.description}
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle={entry.data.title} class="app-prose">
+    <Content />
+  </Main>
+  <Footer />
+</Layout>

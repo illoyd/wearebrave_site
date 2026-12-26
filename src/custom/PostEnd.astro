@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Invitation from "@/components/Invitation.astro";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+};
+
+const { post } = Astro.props;
+---
+
+<Invitation title={post.data.title} />

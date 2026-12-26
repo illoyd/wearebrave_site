@@ -1,0 +1,108 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import BlueprintCard from "@/components/BlueprintCard.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getSortedBlueprints } from "@/utils/getSortedBlueprints";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+import { LINKEDIN_URL } from "@/site";
+
+const BLUEPRINTS_ON_HOME = 4;
+
+const { site } = config;
+const locale = Astro.currentLocale ?? site.lang;
+const t = useTranslations(locale);
+
+const home = await getEntry("pages", "home");
+if (!home) throw new Error("Missing src/content/pages/home.md");
+const { Content } = await render(home);
+
+const posts = getSortedPosts(await getCollection("posts")).slice(
+  0,
+  config.posts.perIndex
+);
+const blueprints = (await getSortedBlueprints())
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .slice(0, BLUEPRINTS_ON_HOME);
+
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.title,
+  description: site.description,
+  url: site.url,
+  inLanguage: site.lang,
+  author: {
+    "@type": "Person",
+    name: site.author,
+    url: site.profile,
+    sameAs: ["https://github.com/illoyd", LINKEDIN_URL],
+  },
+}).replace(/</g, "\\u003c");
+---
+
+<Layout description={home.data.description}>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={structuredData}
+  />
+  <Header />
+  <main
+    id="main-content"
+    data-layout="index"
+    data-home-path={getRelativeLocaleUrl(locale, "")}
+    class="app-layout"
+  >
+    <section id="hero" class="border-border border-b py-12">
+      <h1 class="mb-6 text-4xl font-bold sm:text-5xl">{home.data.title}</h1>
+      <div class="app-prose max-w-app text-lg"><Content /></div>
+    </section>
+
+    {
+      blueprints.length > 0 && (
+        <section id="blueprints" class="border-border border-b py-12">
+          <h2 class="text-2xl font-semibold">{t.home.featured}</h2>
+          <ul>
+            {blueprints.map(blueprint => (
+              <BlueprintCard variant="h3" {blueprint} />
+            ))}
+          </ul>
+          <LinkButton href={getRelativeLocaleUrl(locale, "blueprints")}>
+            {t.home.allBlueprints}
+            <IconArrowRight class="inline-block" />
+          </LinkButton>
+        </section>
+      )
+    }
+
+    <section id="recent-posts" class="py-12">
+      <h2 class="text-2xl font-semibold">{t.home.recentPosts}</h2>
+      <ul>
+        {posts.map(post => <Card variant="h3" {...post} />)}
+      </ul>
+      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+        {t.home.allPosts}
+        <IconArrowRight class="inline-block" />
+      </LinkButton>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const main = document.querySelector<HTMLElement>("#main-content");
+    if (main?.dataset.layout) {
+      sessionStorage.setItem("backUrl", main.dataset.homePath ?? "/");
+    }
+  });
+</script>
