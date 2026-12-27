@@ -6,6 +6,16 @@
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
+  // Domains live here, not in the dashboard: a deploy replaces what is set there.
+  "routes": [
+    // Pull request previews only: <branch>.ian-preview.wearebrave.app
+    {
+      "pattern": "ian-preview.wearebrave.app",
+      "custom_domain": true,
+      "previews_enabled": true,
+      "enabled": false
+    }
+  ],
   // Required for pull request previews, even when empty.
   "previews": {}
 }

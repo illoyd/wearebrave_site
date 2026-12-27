@@ -23,6 +23,34 @@ pnpm exec wrangler dev        # serve dist/ as Cloudflare does, with redirects a
 
 The file name becomes the URL. This repo is public, so drafts committed here are public too.
 
+## Cloudflare setup
+
+The site is a Cloudflare Worker that serves `dist/`. Most of its setup is in this repo:
+
+- `wrangler.jsonc`: the Worker, its domains and pull request previews.
+- `public/_redirects` and `public/_headers`: redirects and response headers.
+
+Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`.
+
+The GitHub connection has to be made by hand, in the Cloudflare dashboard under the Worker's **Settings → Builds**:
+
+| Setting                | Value                    |
+| ---------------------- | ------------------------ |
+| Repository             | `illoyd/wearebrave_site` |
+| Production branch      | _to fill in_             |
+| Build command          | _to fill in_             |
+| Deploy command         | _to fill in_             |
+| Preview command        | _to fill in_             |
+| Variables (names only) | _to fill in_             |
+
+### Going live
+
+`ian.wearebrave.app` still points at the old blog. **Deploying a route for it replaces the existing DNS record without asking**, so add this to `routes` in `wrangler.jsonc` only when the site is ready to switch:
+
+```jsonc
+{ "pattern": "ian.wearebrave.app", "custom_domain": true }
+```
+
 ## For LLMs
 
 `src/utils/markdownPages.ts` is the one source for the `.md` version of every page, `/llms.txt` and `/llms-full.txt`.
