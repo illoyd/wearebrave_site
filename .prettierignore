@@ -17,3 +17,6 @@
 *.mdx
 
 .wrangler/
+
+# Written in Obsidian
+src/content/

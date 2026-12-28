@@ -34,3 +34,7 @@ compose.override.yaml
 
 # local Cloudflare runtime
 .wrangler/
+
+# Obsidian settings and trash
+.obsidian/
+.trash/

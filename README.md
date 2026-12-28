@@ -17,11 +17,20 @@ pnpm exec wrangler dev        # serve dist/ as Cloudflare does, with redirects a
 
 ## Write something
 
-- **Blog post:** add a Markdown file to `src/content/posts/`.
-- **Blueprint:** copy `src/content/blueprints/_template.md` and drop the underscore.
+- **Blog post:** copy `templates/post.md` to `src/content/posts/`.
+- **Blueprint:** copy `templates/blueprint.md` to `src/content/blueprints/`.
 - **Home, CV, Contact:** edit the files in `src/content/pages/`.
 
-The file name becomes the URL. This repo is public, so drafts committed here are public too.
+The file name becomes the URL. Files marked `draft: true` show on previews but not the live site. This repo is public, so drafts committed here are public too.
+
+### From Obsidian
+
+An Obsidian vault in iCloud Drive can be a worktree of this repo, on a long-lived `authors/<name>` branch. Write on any device, then run these on the one Mac that holds the repo, from any of its worktrees:
+
+- `mise run docs:sync` commits `src/content/`, brings the branch up to date with `main` and pushes it, which updates its preview.
+- `mise run docs:publish` syncs, opens a PR, waits for the build, squash merges it to `main` and syncs again.
+
+**Only `src/content/` is ever committed.** Notes anywhere else in the vault stay private. If you merge the PR on GitHub instead, the next sync catches up.
 
 ## Cloudflare setup
 
