@@ -17,11 +17,20 @@ pnpm exec wrangler dev        # serve dist/ as Cloudflare does, with redirects a
 
 ## Write something
 
-- **Blog post:** add a Markdown file to `src/content/posts/`.
-- **Blueprint:** copy `src/content/blueprints/_template.md` and drop the underscore.
+- **Blog post:** copy `templates/post.md` to `src/content/posts/`.
+- **Blueprint:** copy `templates/blueprint.md` to `src/content/blueprints/`.
 - **Home, CV, Contact:** edit the files in `src/content/pages/`.
 
-The file name becomes the URL. This repo is public, so drafts committed here are public too.
+The file name becomes the URL. Files marked `draft: true` show on previews but not the live site. This repo is public, so drafts committed here are public too.
+
+### From Obsidian
+
+An Obsidian vault in iCloud Drive can be a worktree of this repo, on a long-lived `authors/<name>` branch. Write on any device, then run these on the one Mac that holds the repo, from any of its worktrees:
+
+- `mise run docs:sync` commits `src/content/`, brings the branch up to date with `main` and pushes it, which updates its preview.
+- `mise run docs:publish` syncs, opens a PR, waits for the build, squash merges it to `main` and syncs again.
+
+**Only `src/content/` is ever committed.** Notes anywhere else in the vault stay private. If you merge the PR on GitHub instead, the next sync catches up.
 
 ## Cloudflare setup
 
@@ -30,26 +39,17 @@ The site is a Cloudflare Worker that serves `dist/`. Most of its setup is in thi
 - `wrangler.jsonc`: the Worker, its domains and pull request previews.
 - `public/_redirects` and `public/_headers`: redirects and response headers.
 
-Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`. Previews tell crawlers and AI agents to use the live site instead: every branch except `main` builds a `robots.txt` that disallows everything and a notice on each page (`IS_PREVIEW` in `src/site.ts`).
+Merging to `main` deploys to `ian.wearebrave.app`. Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`. Previews tell crawlers and AI agents to use the live site instead: every branch except `main` builds a `robots.txt` that disallows everything and a notice on each page (`IS_PREVIEW` in `src/site.ts`).
 
 The GitHub connection has to be made by hand, in the Cloudflare dashboard under the Worker's **Settings → Builds**:
 
-| Setting                | Value                    |
-| ---------------------- | ------------------------ |
-| Repository             | `illoyd/wearebrave_site` |
-| Production branch      | _to fill in_             |
-| Build command          | _to fill in_             |
-| Deploy command         | _to fill in_             |
-| Preview command        | _to fill in_             |
-| Variables (names only) | _to fill in_             |
-
-### Going live
-
-`ian.wearebrave.app` still points at the old blog. **Deploying a route for it replaces the existing DNS record without asking**, so add this to `routes` in `wrangler.jsonc` only when the site is ready to switch:
-
-```jsonc
-{ "pattern": "ian.wearebrave.app", "custom_domain": true }
-```
+| Setting           | Value                    |
+| ----------------- | ------------------------ |
+| Repository        | `illoyd/wearebrave_site` |
+| Production branch | `main`                   |
+| Build command     | `pnpm run build`         |
+| Deploy command    | `npx wrangler deploy`    |
+| Preview command   | `npx wrangler preview`   |
 
 ## For LLMs
 
