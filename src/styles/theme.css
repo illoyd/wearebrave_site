@@ -7,8 +7,9 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--font-atkinson);
-  --font-mono: var(--font-google-sans-code);
+  --font-app: var(--font-plex-sans);
+  --font-serif: var(--font-source-serif);
+  --font-mono: var(--font-plex-mono);
 }
 
 /* Neutral palette. The accent is close to the text colour, so links rely on

@@ -25,7 +25,10 @@ const { Content } = await render(entry);
 >
   <Header />
   <Breadcrumb />
-  <Main pageTitle={entry.data.title} class="app-prose">
+  <Main
+    pageTitle={entry.data.title}
+    class={page === "cv" ? "app-prose font-app text-base" : "app-prose"}
+  >
     <Content />
   </Main>
   <Footer />
