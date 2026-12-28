@@ -1,6 +1,13 @@
 import { getCollection, getEntry } from "astro:content";
 import config from "@/config";
-import { EMAIL, feedbackIssueUrl, LICENSE, STANDALONE_PAGES } from "@/site";
+import {
+  EMAIL,
+  feedbackIssueUrl,
+  IS_PREVIEW,
+  LICENSE,
+  PREVIEW_NOTICE,
+  STANDALONE_PAGES,
+} from "@/site";
 import { ageNotice } from "./ageNotice";
 import { getPostUrl } from "./getPostPaths";
 import { getSortedBlueprints } from "./getSortedBlueprints";
@@ -34,6 +41,10 @@ const bullets = (items: string[]) => items.map(item => `- ${item}`).join("\n");
 /** Joins the parts that have content with blank lines. */
 const join = (...parts: (string | false | undefined)[]) =>
   parts.filter(Boolean).join("\n\n");
+
+/** Shown under the title on preview builds only. */
+export const previewNotice =
+  IS_PREVIEW && `> ${PREVIEW_NOTICE} ${config.site.url}`;
 
 const frontmatter = (fields: Record<string, unknown>) =>
   [
@@ -92,6 +103,7 @@ function writing(
         license: LICENSE.url,
       }),
       `# ${title}`,
+      previewNotice,
       ...body,
       invitation(title, canonical)
     ),
@@ -142,7 +154,12 @@ export async function getMarkdownPages(): Promise<MarkdownPage[]> {
       path,
       title: id === "home" ? "Home" : title,
       description,
-      markdown: join(`# ${title}`, absoluteLinks(entry.body ?? ""), extra),
+      markdown: join(
+        `# ${title}`,
+        previewNotice,
+        absoluteLinks(entry.body ?? ""),
+        extra
+      ),
     } satisfies MarkdownPage;
   };
 
@@ -152,7 +169,11 @@ export async function getMarkdownPages(): Promise<MarkdownPage[]> {
       path,
       title,
       description: "Everything in this section, newest first.",
-      markdown: join(`# ${title}`, listPages(pages) || "Nothing here yet."),
+      markdown: join(
+        `# ${title}`,
+        previewNotice,
+        listPages(pages) || "Nothing here yet."
+      ),
     }) satisfies MarkdownPage;
 
   return [

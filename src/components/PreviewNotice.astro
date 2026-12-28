@@ -1,0 +1,21 @@
+---
+import config from "@/config";
+import { IS_PREVIEW, PREVIEW_NOTICE } from "@/site";
+
+const { url } = config.site;
+---
+
+{
+  IS_PREVIEW && (
+    <aside
+      class="bg-muted border-border border-b px-4 py-3 text-center text-sm"
+      aria-label="Preview"
+    >
+      {PREVIEW_NOTICE}{" "}
+      <a class="underline underline-offset-4 hover:decoration-2" href={url}>
+        {new URL(url).host}
+      </a>
+      .
+    </aside>
+  )
+}
