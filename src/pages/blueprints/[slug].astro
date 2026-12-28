@@ -7,6 +7,8 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Footer from "@/components/Footer.astro";
 import BlueprintMeta from "@/components/BlueprintMeta.astro";
 import EditPost from "../posts/[...slug]/_components/EditPost.astro";
+import PostToc from "../posts/[...slug]/_components/PostToc.astro";
+import BackToTopButton from "../posts/[...slug]/_components/BackToTopButton.astro";
 import Invitation from "@/components/Invitation.astro";
 import { getSortedBlueprints } from "@/utils/getSortedBlueprints";
 import config from "@/config";
@@ -31,7 +33,16 @@ const {
   openQuestions,
   changelog,
 } = blueprint.data;
-const { Content } = await render(blueprint);
+const { Content, headings } = await render(blueprint);
+const tocHeadings = [
+  ...headings,
+  ...(openQuestions.length > 0
+    ? [{ depth: 2, slug: "open-questions", text: "Open questions" }]
+    : []),
+  ...(changelog.length > 0
+    ? [{ depth: 2, slug: "changelog", text: "Changelog" }]
+    : []),
+];
 ---
 
 <PostLayout
@@ -49,35 +60,40 @@ const { Content } = await render(blueprint);
     <p class="mt-3 text-lg">{description}</p>
     <BlueprintMeta {blueprint} />
 
-    <article id="article" class="app-prose max-w-app mt-8 w-full">
-      <Content />
-      {
-        openQuestions.length > 0 && (
-          <>
-            <h2 id="open-questions">Open questions</h2>
-            <ul>
-              {openQuestions.map(question => (
-                <li>{question}</li>
-              ))}
-            </ul>
-          </>
-        )
-      }
-      {
-        changelog.length > 0 && (
-          <>
-            <h2 id="changelog">Changelog</h2>
-            <ul>
-              {changelog.map(({ date, note }) => (
-                <li>
-                  <time>{date.toISOString().slice(0, 10)}</time>: {note}
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      }
-    </article>
+    <div class="post-body mt-8">
+      <PostToc headings={tocHeadings} />
+      <article id="article" class="app-prose max-w-app w-full">
+        <Content />
+        {
+          openQuestions.length > 0 && (
+            <>
+              <h2 id="open-questions">Open questions</h2>
+              <ul>
+                {openQuestions.map(question => (
+                  <li>{question}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+        {
+          changelog.length > 0 && (
+            <>
+              <h2 id="changelog">Changelog</h2>
+              <ul>
+                {changelog.map(({ date, note }) => (
+                  <li>
+                    <time>{date.toISOString().slice(0, 10)}</time>: {note}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </article>
+    </div>
+
+    <BackToTopButton headings={tocHeadings} />
 
     <div class="mt-12" data-pagefind-ignore>
       <EditPost post={blueprint} />
