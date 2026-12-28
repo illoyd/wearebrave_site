@@ -30,7 +30,7 @@ The site is a Cloudflare Worker that serves `dist/`. Most of its setup is in thi
 - `wrangler.jsonc`: the Worker, its domains and pull request previews.
 - `public/_redirects` and `public/_headers`: redirects and response headers.
 
-Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`.
+Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`. Previews tell crawlers and AI agents to use the live site instead: every branch except `main` builds a `robots.txt` that disallows everything and a notice on each page (`IS_PREVIEW` in `src/site.ts`).
 
 The GitHub connection has to be made by hand, in the Cloudflare dashboard under the Worker's **Settings → Builds**:
 

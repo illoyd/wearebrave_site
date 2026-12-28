@@ -9,6 +9,13 @@ export const LICENSE = {
   url: "https://creativecommons.org/licenses/by/4.0/",
 };
 
+/** True in Cloudflare's builds of any branch but main, which get a preview address. */
+export const IS_PREVIEW = !["main", undefined].includes(
+  process.env.WORKERS_CI_BRANCH
+);
+export const PREVIEW_NOTICE =
+  "This is a preview of unpublished work, which may be wrong or unfinished. Please don't quote or index it. For the authoritative version, go to";
+
 /** Pre-filled GitHub issue form for feedback on one page. */
 export function feedbackIssueUrl(title: string, pageUrl: string): string {
   const params = new URLSearchParams({
