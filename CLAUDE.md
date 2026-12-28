@@ -10,4 +10,5 @@ Ian's public personal website (Astro, based on AstroPaper v7.2.1). See `README.m
 - **New page types** must be added to `src/utils/markdownPages.ts`, so they get a `.md` version and appear in `llms.txt`.
 - **Changed URLs** need a line in `public/_redirects`.
 - Text addressed to AI readers must be visible on the page, never hidden.
+- **`authors/*` branches belong to their author**, who edits them live in an Obsidian vault. Never push to them, edit the vault or run the `docs:*` tasks unless asked.
 - Before a PR: `pnpm format && pnpm lint && pnpm build`.

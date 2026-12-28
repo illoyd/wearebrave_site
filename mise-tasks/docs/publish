@@ -1,0 +1,31 @@
+#!/usr/bin/env zsh
+#MISE description="Publish the vault's writing: sync, open a PR, wait for the build, squash merge, sync again"
+set -euo pipefail
+
+vault=$(git worktree list --porcelain | awk '/^worktree /{ path = substr($0, 10) } /^branch refs\/heads\/authors\//{ print path; exit }')
+mise run docs:sync
+cd "$vault"
+branch=$(git symbolic-ref --short HEAD)
+sha=$(git rev-parse HEAD)
+
+files=$(git diff --name-status origin/main HEAD | awk -F'\t' '{ printf "- `%s` %s\n", $1, $NF }')
+[[ -n $files ]] || { echo "Nothing to publish"; exit 0; }
+print -r -- "$files"
+
+number=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+if [[ -z $number ]]; then
+  gh pr create --base main --head "$branch" --title "docs: publish writing $(date '+%Y-%m-%d')" --body "$files"
+  number=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number')
+else
+  gh pr edit "$number" --body "$files"
+fi
+
+# Checks take a moment to appear, and a PR without any would look ready to merge.
+for _ in {1..30}; do
+  [[ -n $(gh pr checks "$number" --json name --jq '.[] | select(.name == "Code standards & build") | .name' 2>/dev/null) ]] && break
+  sleep 5
+done
+gh pr checks "$number" --watch --fail-fast
+
+gh pr merge "$number" --squash --match-head-commit "$sha"
+mise run docs:sync

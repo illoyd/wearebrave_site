@@ -1,0 +1,42 @@
+#!/usr/bin/env zsh
+#MISE description="Commit the Obsidian vault's writing, bring its branch up to date with main and push it"
+set -euo pipefail
+
+# The vault is the one worktree on an authors/ branch, so this runs from any worktree of the repo.
+vault=$(git worktree list --porcelain | awk '/^worktree /{ path = substr($0, 10) } /^branch refs\/heads\/authors\//{ print path; exit }')
+[[ -d $vault ]] || { echo "No worktree is on an authors/ branch" >&2; exit 1; }
+cd "$vault"
+branch=$(git symbolic-ref --short HEAD)
+
+lock="${TMPDIR:-/tmp}/wearebrave-site-docs-sync.lock"
+mkdir "$lock" 2>/dev/null || { echo "Another sync is running (or remove $lock)" >&2; exit 1; }
+trap 'rmdir "$lock"' EXIT
+
+git fetch --quiet --prune origin
+
+# The repo is public: only src/content is ever committed. Notes elsewhere in the vault stay private.
+git add --all -- src/content
+git diff --cached --quiet || git commit --quiet -m "docs: sync writing $(date '+%Y-%m-%d %H:%M')"
+
+rebase() {
+  git rebase --quiet --autostash "$@" && return
+  git rebase --abort
+  echo "Conflict rebasing $branch. Nothing is lost: your writing is committed locally. Resolve it by hand in $vault" >&2
+  exit 1
+}
+
+# Pick up edits made to the branch on GitHub.
+if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+  rebase "origin/$branch"
+fi
+
+# A squash merge leaves the branch's own commits out of main's history, so replay only what came after it.
+base=$(git merge-base HEAD origin/main)
+merged=$(gh pr list --head "$branch" --base main --state merged --limit 1 --json headRefOid --jq '.[0].headRefOid // empty')
+if [[ -n $merged ]] && git merge-base --is-ancestor "$merged" HEAD 2>/dev/null; then
+  git merge-base --is-ancestor "$merged" "$base" || base=$merged
+fi
+rebase --onto origin/main "$base"
+
+git push --quiet --force-with-lease --set-upstream origin "$branch"
+echo "Synced $branch: $(git rev-list --count origin/main..HEAD) commit(s) not yet published"
