@@ -17,7 +17,7 @@ Building a secure identity system is one of those things that’s critical to ge
 
 This will be in several parts as it's a lot to take in!
 
-Parts 1 and 2 (here) will focus on the business and security side of the equation - why OIDC, and picking your starter IDP. In [Part 3](/posts/identity-system-ruby-on-rails-part-3/) and Part 4, we’ll dive into the actual models needed, plus some examples of how the flows fit together using Ruby on Rails 8. We’ll also update an OmniAuth strategy to support Pushed Authentication Requests (PAR) - a critical feature of FAPI.
+Parts 1 and 2 (here) will focus on the business and security side of the equation - why OIDC, and picking your starter IDP. In [Part 3](identity-system-ruby-on-rails-part-3.md) and Part 4, we’ll dive into the actual models needed, plus some examples of how the flows fit together using Ruby on Rails 8. We’ll also update an OmniAuth strategy to support Pushed Authentication Requests (PAR) - a critical feature of FAPI.
 
 ## Part 1. Use OIDC
 
@@ -59,7 +59,7 @@ Personally, I really like the work that [Kinde](https://kinde.com/r?kinde_ref=8c
 
 ## Next up
 
-[Part 3](/posts/identity-system-ruby-on-rails-part-3/) & Part 4 will be in the next post(s) - depending on long they are!
+[Part 3](identity-system-ruby-on-rails-part-3.md) & Part 4 will be in the next post(s) - depending on long they are!
 
 Note: some links might include referral codes, but otherwise I’m not paid for anything here. These are just my thoughts on the topic, having handled end-user authentication and authorisation several times in the last year.
 
