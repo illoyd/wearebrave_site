@@ -1,5 +1,6 @@
 #!/usr/bin/env zsh
 #MISE description="Publish the vault's writing: sync, open a PR, wait for the build, squash merge, sync again"
+#USAGE flag "--allow-deletes" help="Publish even if files were deleted"
 set -euo pipefail
 
 vault=$(git worktree list --porcelain | awk '/^worktree /{ path = substr($0, 10) } /^branch refs\/heads\/authors\//{ print path; exit }')
@@ -12,6 +13,12 @@ files=$(git diff --name-status origin/main HEAD | awk -F'\t' '{ printf "- `%s` %
 [[ -n $files ]] || { echo "Nothing to publish"; exit 0; }
 print -r -- "$files"
 
+outside=$(git diff --name-only origin/main HEAD -- ':!src/content')
+[[ -z $outside ]] || { echo "Not published: changes outside src/content:\n$outside" >&2; exit 1; }
+# A file missing from iCloud looks the same as one deleted on purpose.
+deleted=$(git diff --name-only --diff-filter=D origin/main HEAD)
+[[ -z $deleted || ${usage_allow_deletes:-} == true ]] || { echo "Not published: this would remove the files below. If that is intended, add --allow-deletes\n$deleted" >&2; exit 1; }
+
 number=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
 if [[ -z $number ]]; then
   gh pr create --base main --head "$branch" --title "docs: publish writing $(date '+%Y-%m-%d')" --body "$files"
@@ -20,12 +27,15 @@ else
   gh pr edit "$number" --body "$files"
 fi
 
-# Checks take a moment to appear, and a PR without any would look ready to merge.
-for _ in {1..30}; do
-  [[ -n $(gh pr checks "$number" --json name --jq '.[] | select(.name == "Code standards & build") | .name' 2>/dev/null) ]] && break
-  sleep 5
+# Wait for the build of exactly this commit, not whichever check the PR shows first.
+echo "Waiting for the build of ${sha[1,7]}..."
+result=
+for _ in {1..60}; do
+  result=$(gh api "repos/{owner}/{repo}/commits/$sha/check-runs" --jq '[.check_runs[] | select(.name == "Code standards & build") | .conclusion // empty][0] // empty')
+  [[ -n $result ]] && break
+  sleep 10
 done
-gh pr checks "$number" --watch --fail-fast
+[[ $result == success ]] || { echo "Not published: build result was "${result:-not finished after 10 minutes}". See PR #$number" >&2; exit 1; }
 
 gh pr merge "$number" --squash --match-head-commit "$sha"
 mise run docs:sync

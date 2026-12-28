@@ -16,11 +16,12 @@ git fetch --quiet --prune origin
 
 # The repo is public: only src/content is ever committed. Notes elsewhere in the vault stay private.
 git add --all -- src/content
-git diff --cached --quiet || git commit --quiet -m "docs: sync writing $(date '+%Y-%m-%d %H:%M')"
+git diff --cached --quiet -- src/content ||
+  git commit --quiet -m "docs: sync writing $(date '+%Y-%m-%d %H:%M')" -- src/content
 
 rebase() {
   git rebase --quiet --autostash "$@" && return
-  git rebase --abort
+  git rebase --abort 2>/dev/null || true
   echo "Conflict rebasing $branch. Nothing is lost: your writing is committed locally. Resolve it by hand in $vault" >&2
   exit 1
 }
