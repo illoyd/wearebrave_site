@@ -30,7 +30,7 @@ The site is a Cloudflare Worker that serves `dist/`. Most of its setup is in thi
 - `wrangler.jsonc`: the Worker, its domains and pull request previews.
 - `public/_redirects` and `public/_headers`: redirects and response headers.
 
-Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`. Previews tell crawlers and AI agents to use the live site instead: every branch except `main` builds a `robots.txt` that disallows everything and a notice on each page (`IS_PREVIEW` in `src/site.ts`).
+Merging to `main` deploys to `ian.wearebrave.app`. Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in the branch name replaced by `-`. Previews tell crawlers and AI agents to use the live site instead: every branch except `main` builds a `robots.txt` that disallows everything and a notice on each page (`IS_PREVIEW` in `src/site.ts`).
 
 The GitHub connection has to be made by hand, in the Cloudflare dashboard under the Worker's **Settings → Builds**:
 
@@ -41,14 +41,6 @@ The GitHub connection has to be made by hand, in the Cloudflare dashboard under 
 | Build command     | `pnpm run build`         |
 | Deploy command    | `npx wrangler deploy`    |
 | Preview command   | `npx wrangler preview`   |
-
-### Going live
-
-`ian.wearebrave.app` still points at the old blog. **Deploying a route for it replaces the existing DNS record without asking**, so add this to `routes` in `wrangler.jsonc` only when the site is ready to switch:
-
-```jsonc
-{ "pattern": "ian.wearebrave.app", "custom_domain": true }
-```
 
 ## For LLMs
 
