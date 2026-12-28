@@ -8,6 +8,7 @@
   },
   // Domains live here, not in the dashboard: a deploy replaces what is set there.
   "routes": [
+    { "pattern": "ian.wearebrave.app", "custom_domain": true },
     // Pull request previews only: <branch>.ian-preview.wearebrave.app
     {
       "pattern": "ian-preview.wearebrave.app",
