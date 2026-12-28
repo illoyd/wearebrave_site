@@ -34,14 +34,13 @@ Each branch gets a preview at `<branch>.ian-preview.wearebrave.app`, with `/` in
 
 The GitHub connection has to be made by hand, in the Cloudflare dashboard under the Worker's **Settings → Builds**:
 
-| Setting                | Value                    |
-| ---------------------- | ------------------------ |
-| Repository             | `illoyd/wearebrave_site` |
-| Production branch      | _to fill in_             |
-| Build command          | _to fill in_             |
-| Deploy command         | _to fill in_             |
-| Preview command        | _to fill in_             |
-| Variables (names only) | _to fill in_             |
+| Setting           | Value                    |
+| ----------------- | ------------------------ |
+| Repository        | `illoyd/wearebrave_site` |
+| Production branch | `main`                   |
+| Build command     | `pnpm run build`         |
+| Deploy command    | `npx wrangler deploy`    |
+| Preview command   | `npx wrangler preview`   |
 
 ### Going live
 
