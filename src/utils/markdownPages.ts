@@ -9,6 +9,7 @@ import {
   STANDALONE_PAGES,
 } from "@/site";
 import { ageNotice } from "./ageNotice";
+import { contentLinkUrl } from "./contentLinks";
 import { getPostUrl } from "./getPostPaths";
 import { getSortedBlueprints } from "./getSortedBlueprints";
 import { getSortedPosts } from "./getSortedPosts";
@@ -32,9 +33,14 @@ export function toMarkdownPath(pathname: string): string {
 const absolute = (path: string) => new URL(path, config.site.url).href;
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** Root-relative Markdown links don't survive being copied off the site. */
-const absoluteLinks = (markdown: string) =>
-  markdown.replace(/\]\((\/[^)]*)\)/g, (_, path) => `](${absolute(path)})`);
+/** Links to files or root-relative paths don't survive being copied off the site. */
+const absoluteLinks = ({ body = "", filePath = "" }: Entry) =>
+  body.replace(/\]\(([^)\s]+)\)/g, (link, href) => {
+    const path = contentLinkUrl(href, filePath) ?? href;
+    return path.startsWith("/") ? `](${absolute(path)})` : link;
+  });
+
+type Entry = { body?: string; filePath?: string };
 
 const bullets = (items: string[]) => items.map(item => `- ${item}`).join("\n");
 
@@ -120,29 +126,30 @@ export async function getMarkdownPages(): Promise<MarkdownPage[]> {
         data,
         {},
         notice && `> ${notice}`,
-        absoluteLinks(body ?? "")
+        absoluteLinks({ body, filePath })
       );
     }
   );
 
-  const blueprints = (await getSortedBlueprints()).map(({ id, data, body }) =>
-    writing(
-      "blueprint",
-      `/blueprints/${id}/`,
-      data,
-      { status: data.status, confidence: data.confidence },
-      data.description,
-      absoluteLinks(body ?? ""),
-      data.openQuestions.length > 0 &&
-        join("## Open questions", bullets(data.openQuestions)),
-      data.changelog.length > 0 &&
-        join(
-          "## Changelog",
-          bullets(
-            data.changelog.map(({ date, note }) => `${day(date)}: ${note}`)
+  const blueprints = (await getSortedBlueprints()).map(
+    ({ id, filePath, data, body }) =>
+      writing(
+        "blueprint",
+        `/blueprints/${id}/`,
+        data,
+        { status: data.status, confidence: data.confidence },
+        data.description,
+        absoluteLinks({ body, filePath }),
+        data.openQuestions.length > 0 &&
+          join("## Open questions", bullets(data.openQuestions)),
+        data.changelog.length > 0 &&
+          join(
+            "## Changelog",
+            bullets(
+              data.changelog.map(({ date, note }) => `${day(date)}: ${note}`)
+            )
           )
-        )
-    )
+      )
   );
 
   const page = async (id: string, path: string, extra?: string) => {
@@ -154,12 +161,7 @@ export async function getMarkdownPages(): Promise<MarkdownPage[]> {
       path,
       title: id === "home" ? "Home" : title,
       description,
-      markdown: join(
-        `# ${title}`,
-        previewNotice,
-        absoluteLinks(entry.body ?? ""),
-        extra
-      ),
+      markdown: join(`# ${title}`, previewNotice, absoluteLinks(entry), extra),
     } satisfies MarkdownPage;
   };
 

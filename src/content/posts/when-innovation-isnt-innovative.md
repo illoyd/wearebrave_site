@@ -17,4 +17,4 @@ The second. A short speech from a well known and well respected leader in financ
 
 Sometimes we fall short of this ideal and do ‘innovation’ and ‘transformation’ without a genuine desire to change. The call of Business As Usual is very strong. Doesn’t mean we should stop trying to do more and be more each day.
 
-So, where do we go from here? [Keep people](/posts/dr-genevieve-bell-closing-keynote-at-sibos-2018/) – not products, or services, or even our bottom line – in the forefront of thinking. I’ve heard this called ‘following a north star’ and it makes perfect sense to me.
+So, where do we go from here? [Keep people](dr-genevieve-bell-closing-keynote-at-sibos-2018.md) – not products, or services, or even our bottom line – in the forefront of thinking. I’ve heard this called ‘following a north star’ and it makes perfect sense to me.

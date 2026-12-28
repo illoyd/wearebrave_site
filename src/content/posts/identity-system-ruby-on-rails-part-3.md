@@ -15,7 +15,7 @@ This is part 3 of the exploration into creating a robust and future-ready identi
 - Make anything that can identity the user (or person) be of equal importance
 - Support multiple contact methods
 
-In [parts 1 and 2](/posts/identity-system-ruby-on-rails-parts-1-2/) we discussed the rationale for adopting Open ID Connect (OIDC) and selecting a (first!) identity provider (IDP). This part will explore the actual data models needed, with a few excerpts from a real-world running app.
+In [parts 1 and 2](identity-system-ruby-on-rails-parts-1-2.md) we discussed the rationale for adopting Open ID Connect (OIDC) and selecting a (first!) identity provider (IDP). This part will explore the actual data models needed, with a few excerpts from a real-world running app.
 
 In this example system, I use `Person` instead of `User` to reflect the fact that a person might interact with multiple systems or roles, not just sign in. You can adapt this to your domain language as needed.
 

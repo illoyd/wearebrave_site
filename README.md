@@ -30,6 +30,8 @@ An Obsidian vault in iCloud Drive can be a worktree of this repo, on a long-live
 - `mise run docs:sync` commits `src/content/`, brings the branch up to date with `main` and pushes it, which updates its preview.
 - `mise run docs:publish` syncs, opens a PR, waits for the build, squash merges it to `main` and syncs again.
 
+Links between files, such as `../posts/some-post.md`, work in Obsidian and become site addresses in the build, which fails if the file isn't in `src/content/`.
+
 **Only `src/content/` is ever committed.** Notes anywhere else in the vault stay private. If you merge the PR on GitHub instead, the next sync catches up.
 
 ## Cloudflare setup
